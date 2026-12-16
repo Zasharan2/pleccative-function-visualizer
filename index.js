@@ -39,7 +39,7 @@ tickDistanceSlider.addEventListener("input", function() {
 var pointX = 0;
 var pointY = 0;
 
-var func = ["x"];
+var func = ["x", "x", "mul"];
 
 // const operators = ["comb", "lmin", "rmin", "mul", "div", "pow"];
 const operators = ["comb", "mul", "div", "pow"];
