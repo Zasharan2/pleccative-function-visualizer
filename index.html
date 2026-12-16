@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Pleccative (PER) Function Visualizer</title>
+        <link href="index.css", rel="stylesheet">
+    </head>
+    <body>
+        <h1>Pleccative (PER) Function Visualizer</h1>
+        <h3><a href="https://zasharan2.github.io">Zasharan2</a>, <a href="explain.html">Explanation</a></h3>
+        <canvas width="400px", height="400px", id="mainCanvas"></canvas>
+        <br>
+        Tick Scale: <input id="tickDistanceSlider", type="range", value="5", min="1", max="20"> <span id="tickDistanceLabel">5</span>
+        <br>
+        <input id = "numInputButton", type = "button", value = "Number">
+        <input id = "varInputButton", type = "button", value = "X">
+        <input id = "combInputButton", type = "button", value = "Combine">
+        <!-- <input id = "lminInputButton", type = "button", value = "LMinus"> -->
+        <!-- <input id = "rminInputButton", type = "button", value = "RMinus"> -->
+        <input id = "mulInputButton", type = "button", value = "Multiply">
+        <input id = "divInputButton", type = "button", value = "Divide">
+        <input id = "powInputButton", type = "button", value = "Power">
+        <input id = "delInputButton", type = "button", value = "Delete">
+        <br>
+        Function Display: <span id = "functionDisplaySpan">x</span>
+        <script src="index.js"></script>
+    </body>
+</html>
