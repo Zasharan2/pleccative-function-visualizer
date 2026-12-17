@@ -3,6 +3,7 @@
     <head>
         <title>Pleccative (PER) Function Visualizer</title>
         <link href="index.css", rel="stylesheet">
+        <meta charset="UTF-8">
     </head>
     <body>
         <h1>Pleccative (PER) Function Visualizer</h1>
@@ -11,17 +12,19 @@
         <br>
         Tick Scale: <input id="tickDistanceSlider", type="range", value="5", min="1", max="20"> <span id="tickDistanceLabel">5</span>
         <br>
+        Show Derivatives: <input id="showDerivativesCheckbox", type="checkbox">
+        <br>
         <input id = "numInputButton", type = "button", value = "Number">
         <input id = "varInputButton", type = "button", value = "X">
         <input id = "combInputButton", type = "button", value = "Combine">
-        <!-- <input id = "lminInputButton", type = "button", value = "LMinus"> -->
-        <!-- <input id = "rminInputButton", type = "button", value = "RMinus"> -->
+        <input id = "lminInputButton", type = "button", value = "LMinus">
+        <input id = "rminInputButton", type = "button", value = "RMinus">
         <input id = "mulInputButton", type = "button", value = "Multiply">
         <input id = "divInputButton", type = "button", value = "Divide">
         <input id = "powInputButton", type = "button", value = "Power">
         <input id = "delInputButton", type = "button", value = "Delete">
         <br>
-        Function Display: <span id = "functionDisplaySpan">x, x, mul</span>
+        Function Display: <span id = "functionDisplaySpan">x, 2, pow</span>
         <script src="index.js"></script>
     </body>
 </html>

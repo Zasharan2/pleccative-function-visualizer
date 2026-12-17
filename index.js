@@ -39,10 +39,9 @@ tickDistanceSlider.addEventListener("input", function() {
 var pointX = 0;
 var pointY = 0;
 
-var func = ["x", "x", "mul"];
+var func = ["x", "2", "pow"];
 
-// const operators = ["comb", "lmin", "rmin", "mul", "div", "pow"];
-const operators = ["comb", "mul", "div", "pow"];
+const operators = ["comb", "lmin", "rmin", "mul", "div", "pow"];
 
 var functionDisplaySpan = document.getElementById("functionDisplaySpan");
 
@@ -53,8 +52,8 @@ function updateFunctionDisplay() {
 var numInputButton = document.getElementById("numInputButton");
 var varInputButton = document.getElementById("varInputButton");
 var combInputButton = document.getElementById("combInputButton");
-// var lminInputButton = document.getElementById("lminInputButton");
-// var rminInputButton = document.getElementById("rminInputButton");
+var lminInputButton = document.getElementById("lminInputButton");
+var rminInputButton = document.getElementById("rminInputButton");
 var mulInputButton = document.getElementById("mulInputButton");
 var divInputButton = document.getElementById("divInputButton");
 var powInputButton = document.getElementById("powInputButton");
@@ -78,15 +77,6 @@ numInputButton.addEventListener("click", function() {
     if (isPER(num)) {
         func.push(num);
     }
-    // if (num.length > 0) {
-    //     if (num.length == 1 && num[0] === "0") {
-    //         func.push("0");
-    //     } else {
-    //         if ((num[0] == "+" || num[0] == "-" || num[0] == "|") && Number.isFinite(Number(num.substring(1))) && Number(num.substring(1)) != 0) {
-    //             func.push(num);
-    //         }
-    //     }
-    // }
     updateFunctionDisplay();
 });
 varInputButton.addEventListener("click", function() {
@@ -97,14 +87,14 @@ combInputButton.addEventListener("click", function() {
     func.push("comb");
     updateFunctionDisplay();
 });
-// lminInputButton.addEventListener("click", function() {
-//     func.push("lmin");
-//     updateFunctionDisplay();
-// });
-// rminInputButton.addEventListener("click", function() {
-//     func.push("rmin");
-//     updateFunctionDisplay();
-// });
+lminInputButton.addEventListener("click", function() {
+    func.push("lmin");
+    updateFunctionDisplay();
+});
+rminInputButton.addEventListener("click", function() {
+    func.push("rmin");
+    updateFunctionDisplay();
+});
 mulInputButton.addEventListener("click", function() {
     func.push("mul");
     updateFunctionDisplay();
@@ -129,6 +119,12 @@ delInputButton.addEventListener("click", function() {
         func.pop(); // remove exponent too
     }
     updateFunctionDisplay();
+});
+
+var showDerivatives = false;
+var showDerivativesCheckbox = document.getElementById("showDerivativesCheckbox");
+showDerivativesCheckbox.addEventListener("change", function(ev) {
+    showDerivatives = ev.target.checked;
 });
 
 function drawBackground() {
@@ -190,6 +186,47 @@ function dist(x1, y1, x2, y2) {
     return Math.sqrt(Math.pow((x1-x2), 2) + Math.pow((y1-y2), 2));
 }
 
+function PERdist(p, q) {
+    if (isPER(p) && isPER(q)) {
+        if (p === q) {
+            return 0;
+        } else {
+            if (p === "0") {
+                return Number(q.substring(1));
+            } else if (q === "0") {
+                return Number(p.substring(1));
+            } else {
+                var sp = p[0];
+                var sq = q[0];
+                var mp = Number(p.substring(1));
+                var mq = Number(q.substring(1));
+                if (sp === sq) {
+                    return Math.abs(mp-mq);
+                } else {
+                    return mp+mq;
+                }
+            }
+        }
+    } else {
+        return -1;
+    }
+}
+
+function roundPER(p) {
+    if (isPER(p)) {
+        if (p === "0") {
+            return "0";
+        }
+        var s = p[0];
+        var m = Number(p.substring(1));
+        if (roundTo(m, 2) == 0) {
+            return "0";
+        }
+        return s + String(roundTo(m, 2));
+    }
+    return "ERROR";
+}
+
 function drawPoint() {
     ctx.beginPath();
     ctx.arc(200 + pointX, 200 + pointY, 5, 0, 2*Math.PI, true);
@@ -225,7 +262,7 @@ function drawPoint() {
 }
 
 function getPointValue() {
-    var value = roundTo(dist(0, 0, pointX, pointY) / tickDistance, 2);
+    var value = dist(0, 0, pointX, pointY) / tickDistance;
     var str = "";
     if (value == 0) {
         str = "0";
@@ -248,7 +285,7 @@ function writePointValue() {
     ctx.beginPath();
     ctx.fillStyle = "#ffffffff";
     ctx.font = "12px Comic Sans MS";
-    ctx.fillText("x: " + getPointValue(), 10, 20);
+    ctx.fillText("x: " + roundPER(getPointValue()), 10, 20);
 }
 
 var signValues = ["+", "-", "|"];
@@ -271,11 +308,11 @@ function performOperator(op) {
                     var mp = Number(p.substring(1));
                     var mq = Number(q.substring(1));
                     if (sp === sq) {
-                        stack.push(sp + String(roundTo(mp+mq, 2)));
+                        stack.push(sp + String(mp+mq));
                     } else if (mp > mq) {
-                        stack.push(sp + String(roundTo(mp-mq, 2)));
+                        stack.push(sp + String(mp-mq));
                     } else if (mq > mp) {
-                        stack.push(sq + String(roundTo(mq-mp, 2)));
+                        stack.push(sq + String(mq-mp));
                     } else {
                         stack.push("0");
                     }
@@ -297,7 +334,7 @@ function performOperator(op) {
                     var s = signValues[(sp + sq) % 3];
                     var mp = Number(p.substring(1));
                     var mq = Number(q.substring(1));
-                    stack.push(s + String(roundTo(mp*mq, 2)));
+                    stack.push(s + String(mp*mq));
                 }
             } else {
                 stack.push("ERROR");
@@ -319,7 +356,7 @@ function performOperator(op) {
                     var s = signValues[(3 + (sq - sp)) % 3]; // js why is ur modulo bs
                     var mp = Number(p.substring(1));
                     var mq = Number(q.substring(1));
-                    stack.push(s + String(roundTo(mq/mp, 2)));
+                    stack.push(s + String(mq/mp));
                 }
             } else {
                 stack.push("ERROR");
@@ -337,12 +374,23 @@ function performOperator(op) {
                     var sq = signValues.indexOf(q[0]);
                     var mq = Number(q.substring(1));
                     var s = signValues[(p * sq) % 3];
-                    stack.push(s + String(roundTo(Math.pow(mq, p), 2)));
+                    stack.push(s + String(Math.pow(mq, p)));
                 }
             } else {
                 stack.push("ERROR");
             }
             break;
+        }
+        case "lmin": {
+            stack.push("-1");
+            performOperator("mul");
+            performOperator("comb");
+            break;
+        }
+        case "rmin": {
+            stack.push("|1");
+            performOperator("mul");
+            performOperator("comb");
         }
         default: {
             break;
@@ -350,8 +398,7 @@ function performOperator(op) {
     }
 }
 
-function calculateValue() {
-    var xstr = getPointValue();
+function calculateValue(xstr) {
     stack = [];
     for (var i = 0; i < func.length; i++) {
         if (operators.includes(func[i])) {
@@ -372,7 +419,7 @@ function calculateValue() {
 }
 
 function drawOutput() {
-    var y = calculateValue();
+    var y = calculateValue(getPointValue());
     if (y !== "ERROR") {
         var outputX = 0;
         var outputY = 0;
@@ -403,7 +450,7 @@ function drawOutput() {
 }
 
 function writeOutputValue() {
-    var y = calculateValue();
+    var y = roundPER(calculateValue(getPointValue()));
     if (y === "ERROR") {
         ctx.beginPath();
         ctx.fillStyle = "#ffffffff";
@@ -417,6 +464,137 @@ function writeOutputValue() {
     }
 }
 
+// direction = "lmin" or "rmin"
+function findDerivative(direction) {
+    var xstr = getPointValue();
+    var h = 0.0000001 * tickDistance;
+    var ystr = calculateValue(xstr);
+
+    // plus-side limit
+    stack = [xstr, "+" + String(h)];
+    performOperator("comb");
+    var xplus = stack[0];
+    var yplus = calculateValue(xplus);
+    stack = [yplus, ystr];
+    performOperator(direction);
+    var dy = stack[0];
+    stack = [xplus, xstr];
+    performOperator(direction);
+    var dx = stack[0];
+    stack = [dy, dx];
+    performOperator("div");
+    var dplus = stack[0];
+
+    // minus-side limit
+    stack = [xstr, "-" + String(h)];
+    performOperator("comb");
+    var xminus = stack[0];
+    var yminus = calculateValue(xminus);
+    stack = [yminus, ystr];
+    performOperator(direction);
+    dy = stack[0];
+    stack = [xminus, xstr];
+    performOperator(direction);
+    dx = stack[0];
+    stack = [dy, dx];
+    performOperator("div");
+    var dminus = stack[0];
+
+    // plecc-side limit
+    stack = [xstr, "|" + String(h)];
+    performOperator("comb");
+    var xplecc = stack[0];
+    var yplecc = calculateValue(xplecc);
+    stack = [yplecc, ystr];
+    performOperator(direction);
+    dy = stack[0];
+    stack = [xplecc, xstr];
+    performOperator(direction);
+    dx = stack[0];
+    stack = [dy, dx];
+    performOperator("div");
+    var dplecc = stack[0];
+
+    console.log(h);
+    console.log("d+: " + dplus + ", d-: " + dminus + ", d|: " + dplecc);
+
+    var err = 1000 * h;
+    if (PERdist(dplus, dminus) < err && PERdist(dminus, dplecc) < err && PERdist(dplecc, dplus) < err) {
+        return dplus;
+    }
+    return "ERROR";
+}
+
+function writeDerivative() {
+    var dl = findDerivative("lmin");
+    var dr = findDerivative("rmin");
+    if (dl === "ERROR" || dr === "ERROR") {
+        ctx.beginPath();
+        ctx.fillStyle = "#ffffffff";
+        ctx.font = "12px Comic Sans MS";
+        ctx.fillText("∂f(x): undefined", 110, 20);
+    } else {
+        ctx.beginPath();
+        ctx.fillStyle = "#ffffffff";
+        ctx.font = "12px Comic Sans MS";
+        ctx.fillText("∂f(x): " + roundPER(dl), 110, 20);
+    }
+}
+
+function drawDerivative() {
+    var dl = findDerivative("lmin");
+    var dr = findDerivative("rmin");
+    if (dl !== "ERROR" && dr !== "ERROR") {
+        if (dl !== "0") {
+            var sd = dl[0];
+            var md = Number(dl.substring(1));
+            var y = calculateValue(getPointValue());
+            var sy = y[0];
+            var my = Number(y.substring(1));
+            var outputX;
+            var outputY;
+            if (sy === "+") {
+                outputX = my * Math.cos(plusAngle);
+                outputY = my * Math.sin(plusAngle);
+            } else if (sy === "-") {
+                outputX = my * Math.cos(minusAngle);
+                outputY = my * Math.sin(minusAngle);
+            } else {
+                outputX = my * Math.cos(pleccAngle);
+                outputY = my * Math.sin(pleccAngle);
+            }
+            outputX *= tickDistance;
+            outputY *= tickDistance;
+            var dx;
+            var dy;
+            if (sd === "+") {
+                dx = md * Math.cos(plusAngle);
+                dy = md * Math.sin(plusAngle);
+            } else if (sd === "-") {
+                dx = md * Math.cos(minusAngle);
+                dy = md * Math.sin(minusAngle);
+            } else {
+                dx = md * Math.cos(pleccAngle);
+                dy = md * Math.sin(pleccAngle);
+            }
+            dx *= tickDistance;
+            dy *= tickDistance;
+            ctx.beginPath();
+            ctx.moveTo(200 + outputX, 200 + outputY);
+            ctx.lineTo(200 + outputX + dx, 200 + outputY + dy);
+            ctx.strokeStyle = "#ff8800ff";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // arrowhead
+            ctx.beginPath();
+            ctx.arc(200 + outputX + dx, 200 + outputY + dy, 3, 0, 2*Math.PI);
+            ctx.fillStyle = "#ff8800ff";
+            ctx.fill();
+        }
+    }
+}
+
 function main() {
     drawBackground();
     drawTicks();
@@ -427,6 +605,11 @@ function main() {
 
     drawPoint();
     writePointValue();
+
+    if (showDerivatives) {
+        writeDerivative();
+        drawDerivative();
+    }
 }
 
 function loop() {
