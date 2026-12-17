@@ -515,9 +515,6 @@ function findDerivative(direction) {
     performOperator("div");
     var dplecc = stack[0];
 
-    console.log(h);
-    console.log("d+: " + dplus + ", d-: " + dminus + ", d|: " + dplecc);
-
     var err = 1000 * h;
     if (PERdist(dplus, dminus) < err && PERdist(dminus, dplecc) < err && PERdist(dplecc, dplus) < err) {
         return dplus;
