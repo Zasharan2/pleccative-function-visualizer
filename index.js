@@ -27,6 +27,13 @@ const plusAngle = -(Math.PI) * (1/6);
 const minusAngle = -Math.PI * (5/6);
 const pleccAngle = -Math.PI * (3/2);
 
+var displayModeInput = document.getElementById("displayModeInput");
+
+var displayMode = 0;
+displayModeInput.addEventListener("change", function(ev) {
+    displayMode = Number(ev.target.value);
+});
+
 var tickDistance = 20;
 var tickDistanceSlider = document.getElementById("tickDistanceSlider");
 var tickDistanceLabel = document.getElementById("tickDistanceLabel");
@@ -127,9 +134,9 @@ showDerivativesCheckbox.addEventListener("change", function(ev) {
     showDerivatives = ev.target.checked;
 });
 
-function drawBackground() {
+function drawBackground(col) {
     ctx.beginPath();
-    ctx.fillStyle = "#000000ff";
+    ctx.fillStyle = col;
     ctx.fillRect(0, 0, 512, 512);
 }
 
@@ -592,20 +599,156 @@ function drawDerivative() {
     }
 }
 
+var brightnessModifier = 1;
+function drawColoredDomain() {
+    // +
+    ctx.beginPath();
+    for (var i = 0; i < 300; i++) {
+        var x = i*Math.cos(plusAngle);
+        var y = i*Math.sin(plusAngle);
+        var r = dist(0, 0, x, y);
+        var p = calculateValue("+" + String(r / tickDistance));
+        if (p !== "0" && p !== "ERROR") {
+            var magnitude = Number(p.substring(1));
+            var brightness = 255 - (255 / (magnitude + brightnessModifier));
+            if (p[0] === "+") {
+                ctx.fillStyle = "rgba(" + String(roundTo(brightness, 0)) + ", 0, 0)";
+            } else if (p[0] === "-") {
+                ctx.fillStyle = "rgba(0, 0, " + String(roundTo(brightness, 0)) + ")";
+            } else {
+                ctx.fillStyle = "rgba(0, " + String(roundTo(brightness, 0)) + ", 0)";
+            }
+            ctx.fillRect(199 + x, 199 + y, 3, 3);
+        }
+    }
+    // -
+    ctx.beginPath();
+    for (var i = 0; i < 300; i++) {
+        var x = i*Math.cos(minusAngle);
+        var y = i*Math.sin(minusAngle);
+        var r = dist(0, 0, x, y);
+        var p = calculateValue("-" + String(r / tickDistance));
+        if (p !== "0" && p !== "ERROR") {
+            var magnitude = Number(p.substring(1));
+            var brightness = 255 - (255 / (magnitude + brightnessModifier));
+            if (p[0] === "+") {
+                ctx.fillStyle = "rgba(" + String(roundTo(brightness, 0)) + ", 0, 0)";
+            } else if (p[0] === "-") {
+                ctx.fillStyle = "rgba(0, 0, " + String(roundTo(brightness, 0)) + ")";
+            } else {
+                ctx.fillStyle = "rgba(0, " + String(roundTo(brightness, 0)) + ", 0)";
+            }
+            ctx.fillRect(199 + x, 199 + y, 3, 3);
+        }
+    }
+    // |
+    ctx.beginPath();
+    for (var i = 0; i < 300; i++) {
+        var x = i*Math.cos(pleccAngle);
+        var y = i*Math.sin(pleccAngle);
+        var r = dist(0, 0, x, y);
+        var p = calculateValue("|" + String(r / tickDistance));
+        if (p !== "0" && p !== "ERROR") {
+            var magnitude = Number(p.substring(1));
+            var brightness = 255 - (255 / (magnitude + brightnessModifier));
+            if (p[0] === "+") {
+                ctx.fillStyle = "rgba(" + String(roundTo(brightness, 0)) + ", 0, 0)";
+            } else if (p[0] === "-") {
+                ctx.fillStyle = "rgba(0, 0, " + String(roundTo(brightness, 0)) + ")";
+            } else {
+                ctx.fillStyle = "rgba(0, " + String(roundTo(brightness, 0)) + ", 0)";
+            }
+            ctx.fillRect(199 + x, 199 + y, 3, 3);
+        }
+    }
+    // 0
+    ctx.beginPath();
+    ctx.fillStyle = "#ffffffff";
+    ctx.arc(200, 200, 3, 0, 2*Math.PI, true);
+    ctx.fill();
+}
+
+function drawGraph(inputSign) {
+    var offset = 0;
+    var h = 400 / 3;
+    if (inputSign === "+") {
+        offset = 0;
+    } else if (inputSign === "-") {
+        offset = h;
+    } else {
+        offset = 2*h;
+    }
+    ctx.beginPath();
+    ctx.strokeStyle = "#000000ff";
+    ctx.lineWidth = 3;
+    ctx.rect(0, offset, 400, h);
+    ctx.stroke();
+
+    var prevX = 0;
+    var prevY = offset+h;
+    var prevX = NaN;
+    var prevY = NaN;
+    for (var i = 0; i < 400; i++) {
+        ctx.beginPath();
+        ctx.lineWidth = 2;
+        ctx.moveTo(prevX, prevY);
+        var x = i / tickDistance;
+        var y = calculateValue(inputSign + String(x));
+        if (y === "0") {
+            ctx.lineTo(i, offset+h);
+            ctx.stroke();
+            prevX = i;
+            prevY = offset+h;
+        } else if (y !== "ERROR" && Number(y.substring(1)) * tickDistance < h) {
+            if (y[0] === "+") {
+                ctx.strokeStyle = "#ff0000ff";
+            } else if (y[0] === "-") {
+                ctx.strokeStyle = "#0000ffff";
+            } else {
+                ctx.strokeStyle = "#00ff00ff";
+            }
+            ctx.lineTo(i, offset + (h - (Number(y.substring(1)) * tickDistance)));
+            ctx.stroke();
+            prevX = i;
+            prevY = offset + (h - (Number(y.substring(1)) * tickDistance));
+        } 
+    }
+}
+
 function main() {
-    drawBackground();
-    drawTicks();
-    drawAxes();
+    switch (displayMode) {
+        case 0: {
+            drawBackground("#000000ff");
+            drawTicks();
+            drawAxes();
 
-    drawOutput();
-    writeOutputValue();
+            drawOutput();
+            writeOutputValue();
 
-    drawPoint();
-    writePointValue();
+            drawPoint();
+            writePointValue();
 
-    if (showDerivatives) {
-        writeDerivative();
-        drawDerivative();
+            if (showDerivatives) {
+                writeDerivative();
+                drawDerivative();
+            }
+            break;
+        }
+        case 1: {
+            drawBackground("#ffffffff");
+            drawGraph("+");
+            drawGraph("-");
+            drawGraph("|");
+            break;
+        }
+        case 2: {
+            drawBackground("#000000ff");
+            drawColoredDomain();
+            break;
+        }
+        default: {
+            break;
+        }
     }
 }
 
