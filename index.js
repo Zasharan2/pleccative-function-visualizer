@@ -806,33 +806,6 @@ function drawGraph(inputSign) {
     }
 }
 
-function drawHoverValue() {
-    var dotPlus = ((mouseX - 200) * Math.cos(plusAngle)) + ((mouseY - 200) * Math.sin(plusAngle));
-    var dotMinus = ((mouseX - 200) * Math.cos(minusAngle)) + ((mouseY - 200) * Math.sin(minusAngle));
-    var dotPlecc = ((mouseX - 200) * Math.cos(pleccAngle)) + ((mouseY - 200) * Math.sin(pleccAngle));
-    var distPlus = dist(mouseX - 200, mouseY - 200, dotPlus * Math.cos(plusAngle), dotPlus * Math.sin(plusAngle));
-    var distMinus = dist(mouseX - 200, mouseY - 200, dotMinus * Math.cos(minusAngle), dotMinus * Math.sin(minusAngle));
-    var distPlecc = dist(mouseX - 200, mouseY - 200, dotPlecc * Math.cos(pleccAngle), dotPlecc * Math.sin(pleccAngle));
-    if (Math.min(distPlus, distMinus, distPlecc) < 15) {
-        if (distPlus == Math.min(distPlus, distMinus, distPlecc) && dotPlus >= 0) {
-            ctx.beginPath();
-            ctx.fillStyle = "#ffffffff";
-            ctx.arc(200 + dotPlus*Math.cos(plusAngle), 200 + dotPlus*Math.sin(plusAngle), 5, 0, 2*Math.PI, true);
-            ctx.fill();
-        } else if (distMinus == Math.min(distPlus, distMinus, distPlecc) && dotMinus >= 0) {
-            ctx.beginPath();
-            ctx.fillStyle = "#ffffffff";
-            ctx.arc(200 + dotMinus*Math.cos(minusAngle), 200 + dotMinus*Math.sin(minusAngle), 5, 0, 2*Math.PI, true);
-            ctx.fill();
-        } else if (distPlecc == Math.min(distPlus, distMinus, distPlecc) && dotPlecc >= 0) {
-            ctx.beginPath();
-            ctx.fillStyle = "#ffffffff";
-            ctx.arc(200 + dotPlecc*Math.cos(pleccAngle), 200 + dotPlecc*Math.sin(pleccAngle), 5, 0, 2*Math.PI, true);
-            ctx.fill();
-        }
-    }
-}
-
 function main() {
     switch (displayMode) {
         case 0: {
@@ -862,8 +835,6 @@ function main() {
         case 2: {
             drawBackground("#000000ff");
             drawColoredDomain();
-            // drawTicks("#ffffff88", "#ffffff88", "#ffffff88", 2);
-            // drawHoverValue();
             drawPoint();
             writePointValue();
 
