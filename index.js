@@ -43,6 +43,15 @@ tickDistanceSlider.addEventListener("input", function() {
     tickDistanceLabel.innerText = tickDistance / 4;
 });
 
+var codomainDistance = 20;
+var codomainSlider = document.getElementById("codomainSlider");
+var codomainLabel = document.getElementById("codomainLabel");
+
+codomainSlider.addEventListener("input", function(ev) {
+    codomainDistance = codomainSlider.value * 4;
+    codomainLabel.innerText = codomainDistance / 4;
+});
+
 var pointX = 0;
 var pointY = 0;
 
@@ -167,24 +176,24 @@ function drawAxes() {
     ctx.fill();
 }
 
-function drawTicks() {
+function drawTicks(plusCol, minusCol, pleccCol, dotSize) {
     var numTicks = 300 / tickDistance;
     for (var i = 1; i <= numTicks; i++) {
         var dist = tickDistance * i;
         // +
         ctx.beginPath();
-        ctx.fillStyle = "#ff0000ff";
-        ctx.arc(200 + dist*Math.cos(plusAngle), 200 + dist*Math.sin(plusAngle), 3, 0, 2*Math.PI, true);
+        ctx.fillStyle = plusCol;
+        ctx.arc(200 + dist*Math.cos(plusAngle), 200 + dist*Math.sin(plusAngle), dotSize, 0, 2*Math.PI, true);
         ctx.fill();
         // -
         ctx.beginPath();
-        ctx.fillStyle = "#0000ffff";
-        ctx.arc(200 + dist*Math.cos(minusAngle), 200 + dist*Math.sin(minusAngle), 3, 0, 2*Math.PI, true);
+        ctx.fillStyle = minusCol;
+        ctx.arc(200 + dist*Math.cos(minusAngle), 200 + dist*Math.sin(minusAngle), dotSize, 0, 2*Math.PI, true);
         ctx.fill();
         // |
         ctx.beginPath();
-        ctx.fillStyle = "#00ff00ff";
-        ctx.arc(200 + dist*Math.cos(pleccAngle), 200 + dist*Math.sin(pleccAngle), 3, 0, 2*Math.PI, true);
+        ctx.fillStyle = pleccCol;
+        ctx.arc(200 + dist*Math.cos(pleccAngle), 200 + dist*Math.sin(pleccAngle), dotSize, 0, 2*Math.PI, true);
         ctx.fill();
     }
 }
@@ -456,18 +465,18 @@ function drawOutput() {
     }
 }
 
-function writeOutputValue() {
-    var y = roundPER(calculateValue(getPointValue()));
-    if (y === "ERROR") {
+function writeOutputValue(x, y) {
+    var ystr = roundPER(calculateValue(getPointValue()));
+    if (ystr === "ERROR") {
         ctx.beginPath();
         ctx.fillStyle = "#ffffffff";
         ctx.font = "12px Comic Sans MS";
-        ctx.fillText("f(x): undefined", 10, 40);
+        ctx.fillText("f(x): undefined", x, y);
     } else  {
         ctx.beginPath();
         ctx.fillStyle = "#ffffffff";
         ctx.font = "12px Comic Sans MS";
-        ctx.fillText("f(x): " + y, 10, 40);
+        ctx.fillText("f(x): " + ystr, x, y);
     }
 }
 
@@ -600,6 +609,7 @@ function drawDerivative() {
 }
 
 var brightnessModifier = 1;
+var magnitudeBrightnessScaleFactor = 1 / 30;
 function drawColoredDomain() {
     // +
     ctx.beginPath();
@@ -609,7 +619,7 @@ function drawColoredDomain() {
         var r = dist(0, 0, x, y);
         var p = calculateValue("+" + String(r / tickDistance));
         if (p !== "0" && p !== "ERROR") {
-            var magnitude = Number(p.substring(1));
+            var magnitude = Number(p.substring(1)) * magnitudeBrightnessScaleFactor * codomainDistance;
             var brightness = 255 - (255 / (magnitude + brightnessModifier));
             if (p[0] === "+") {
                 ctx.fillStyle = "rgba(" + String(roundTo(brightness, 0)) + ", 0, 0)";
@@ -618,7 +628,21 @@ function drawColoredDomain() {
             } else {
                 ctx.fillStyle = "rgba(0, " + String(roundTo(brightness, 0)) + ", 0)";
             }
-            ctx.fillRect(199 + x, 199 + y, 3, 3);
+            ctx.fillRect(198.5 + x, 198.5 + y, 3, 3);
+
+            // ticks
+            if (i % roundTo(tickDistance, 0) == 0) {
+                ctx.beginPath();
+                if (p[0] === "+") {
+                    ctx.fillStyle = "rgba(" + String(roundTo(brightness, 0)) + ", 0, 0)";
+                } else if (p[0] === "-") {
+                    ctx.fillStyle = "rgba(0, 0, " + String(roundTo(brightness, 0)) + ")";
+                } else {
+                    ctx.fillStyle = "rgba(0, " + String(roundTo(brightness, 0)) + ", 0)";
+                }
+                ctx.arc(200 + x, 200 + y, 3, 0, 2*Math.PI, true);
+                ctx.fill();
+            }
         }
     }
     // -
@@ -629,7 +653,7 @@ function drawColoredDomain() {
         var r = dist(0, 0, x, y);
         var p = calculateValue("-" + String(r / tickDistance));
         if (p !== "0" && p !== "ERROR") {
-            var magnitude = Number(p.substring(1));
+            var magnitude = Number(p.substring(1)) * magnitudeBrightnessScaleFactor * codomainDistance;
             var brightness = 255 - (255 / (magnitude + brightnessModifier));
             if (p[0] === "+") {
                 ctx.fillStyle = "rgba(" + String(roundTo(brightness, 0)) + ", 0, 0)";
@@ -638,7 +662,21 @@ function drawColoredDomain() {
             } else {
                 ctx.fillStyle = "rgba(0, " + String(roundTo(brightness, 0)) + ", 0)";
             }
-            ctx.fillRect(199 + x, 199 + y, 3, 3);
+            ctx.fillRect(198.5 + x, 198.5 + y, 3, 3);
+
+            // ticks
+            if (i % roundTo(tickDistance, 0) == 0) {
+                ctx.beginPath();
+                if (p[0] === "+") {
+                    ctx.fillStyle = "rgba(" + String(roundTo(brightness, 0)) + ", 0, 0)";
+                } else if (p[0] === "-") {
+                    ctx.fillStyle = "rgba(0, 0, " + String(roundTo(brightness, 0)) + ")";
+                } else {
+                    ctx.fillStyle = "rgba(0, " + String(roundTo(brightness, 0)) + ", 0)";
+                }
+                ctx.arc(200 + x, 200 + y, 3, 0, 2*Math.PI, true);
+                ctx.fill();
+            }
         }
     }
     // |
@@ -649,7 +687,7 @@ function drawColoredDomain() {
         var r = dist(0, 0, x, y);
         var p = calculateValue("|" + String(r / tickDistance));
         if (p !== "0" && p !== "ERROR") {
-            var magnitude = Number(p.substring(1));
+            var magnitude = Number(p.substring(1)) * magnitudeBrightnessScaleFactor * codomainDistance;
             var brightness = 255 - (255 / (magnitude + brightnessModifier));
             if (p[0] === "+") {
                 ctx.fillStyle = "rgba(" + String(roundTo(brightness, 0)) + ", 0, 0)";
@@ -658,7 +696,21 @@ function drawColoredDomain() {
             } else {
                 ctx.fillStyle = "rgba(0, " + String(roundTo(brightness, 0)) + ", 0)";
             }
-            ctx.fillRect(199 + x, 199 + y, 3, 3);
+            ctx.fillRect(198.5 + x, 198.5 + y, 3, 3);
+
+            // ticks
+            if (i % roundTo(tickDistance, 0) == 0) {
+                ctx.beginPath();
+                if (p[0] === "+") {
+                    ctx.fillStyle = "rgba(" + String(roundTo(brightness, 0)) + ", 0, 0)";
+                } else if (p[0] === "-") {
+                    ctx.fillStyle = "rgba(0, 0, " + String(roundTo(brightness, 0)) + ")";
+                } else {
+                    ctx.fillStyle = "rgba(0, " + String(roundTo(brightness, 0)) + ", 0)";
+                }
+                ctx.arc(200 + x, 200 + y, 3, 0, 2*Math.PI, true);
+                ctx.fill();
+            }
         }
     }
     // 0
@@ -669,6 +721,7 @@ function drawColoredDomain() {
 }
 
 function drawGraph(inputSign) {
+    // offset
     var offset = 0;
     var h = 400 / 3;
     if (inputSign === "+") {
@@ -678,14 +731,8 @@ function drawGraph(inputSign) {
     } else {
         offset = 2*h;
     }
-    ctx.beginPath();
-    ctx.strokeStyle = "#000000ff";
-    ctx.lineWidth = 3;
-    ctx.rect(0, offset, 400, h);
-    ctx.stroke();
 
-    var prevX = 0;
-    var prevY = offset+h;
+    // graphs
     var prevX = NaN;
     var prevY = NaN;
     for (var i = 0; i < 400; i++) {
@@ -699,7 +746,7 @@ function drawGraph(inputSign) {
             ctx.stroke();
             prevX = i;
             prevY = offset+h;
-        } else if (y !== "ERROR" && Number(y.substring(1)) * tickDistance < h) {
+        } else if (y !== "ERROR" && Number(y.substring(1)) * codomainDistance < h) {
             if (y[0] === "+") {
                 ctx.strokeStyle = "#ff0000ff";
             } else if (y[0] === "-") {
@@ -707,11 +754,82 @@ function drawGraph(inputSign) {
             } else {
                 ctx.strokeStyle = "#00ff00ff";
             }
-            ctx.lineTo(i, offset + (h - (Number(y.substring(1)) * tickDistance)));
+            ctx.lineTo(i, offset + (h - (Number(y.substring(1)) * codomainDistance)));
             ctx.stroke();
             prevX = i;
-            prevY = offset + (h - (Number(y.substring(1)) * tickDistance));
-        } 
+            prevY = offset + (h - (Number(y.substring(1)) * codomainDistance));
+        } else {
+            ctx.lineTo(i, offset);
+            ctx.stroke();
+            prevX = i;
+            prevY = offset;
+        }
+        ctx.closePath();
+    }
+
+    // graph labels
+    ctx.beginPath();
+    ctx.fillStyle = "#ff0000ff";
+    ctx.font = "20px Comic Sans MS";
+    ctx.fillText("+", 10, 20);
+    ctx.beginPath();
+    ctx.fillStyle = "#0000ffff";
+    ctx.font = "20px Comic Sans MS";
+    ctx.fillText("-", 10, 20+h);
+    ctx.beginPath();
+    ctx.fillStyle = "#00ff00ff";
+    ctx.font = "20px Comic Sans MS";
+    ctx.fillText("|", 10, 30+2*h);
+    ctx.closePath();
+
+    // box boundaries
+    ctx.beginPath();
+    ctx.strokeStyle = "#000000ff";
+    ctx.lineWidth = 3;
+    ctx.rect(0, offset, 400, h);
+    ctx.stroke();
+    ctx.closePath();
+
+    // x ticks
+    for (var i = 0; i < 400 / tickDistance; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = "#000000ff";
+        ctx.fillRect(i * tickDistance, offset+h-4, 2, 4);
+        ctx.closePath();
+    }
+    // y ticks
+    for (var i = 0; i < h / codomainDistance; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = "#000000ff";
+        ctx.fillRect(0, offset+(h - i*codomainDistance), 4, 2);
+        ctx.closePath();
+    }
+}
+
+function drawHoverValue() {
+    var dotPlus = ((mouseX - 200) * Math.cos(plusAngle)) + ((mouseY - 200) * Math.sin(plusAngle));
+    var dotMinus = ((mouseX - 200) * Math.cos(minusAngle)) + ((mouseY - 200) * Math.sin(minusAngle));
+    var dotPlecc = ((mouseX - 200) * Math.cos(pleccAngle)) + ((mouseY - 200) * Math.sin(pleccAngle));
+    var distPlus = dist(mouseX - 200, mouseY - 200, dotPlus * Math.cos(plusAngle), dotPlus * Math.sin(plusAngle));
+    var distMinus = dist(mouseX - 200, mouseY - 200, dotMinus * Math.cos(minusAngle), dotMinus * Math.sin(minusAngle));
+    var distPlecc = dist(mouseX - 200, mouseY - 200, dotPlecc * Math.cos(pleccAngle), dotPlecc * Math.sin(pleccAngle));
+    if (Math.min(distPlus, distMinus, distPlecc) < 15) {
+        if (distPlus == Math.min(distPlus, distMinus, distPlecc) && dotPlus >= 0) {
+            ctx.beginPath();
+            ctx.fillStyle = "#ffffffff";
+            ctx.arc(200 + dotPlus*Math.cos(plusAngle), 200 + dotPlus*Math.sin(plusAngle), 5, 0, 2*Math.PI, true);
+            ctx.fill();
+        } else if (distMinus == Math.min(distPlus, distMinus, distPlecc) && dotMinus >= 0) {
+            ctx.beginPath();
+            ctx.fillStyle = "#ffffffff";
+            ctx.arc(200 + dotMinus*Math.cos(minusAngle), 200 + dotMinus*Math.sin(minusAngle), 5, 0, 2*Math.PI, true);
+            ctx.fill();
+        } else if (distPlecc == Math.min(distPlus, distMinus, distPlecc) && dotPlecc >= 0) {
+            ctx.beginPath();
+            ctx.fillStyle = "#ffffffff";
+            ctx.arc(200 + dotPlecc*Math.cos(pleccAngle), 200 + dotPlecc*Math.sin(pleccAngle), 5, 0, 2*Math.PI, true);
+            ctx.fill();
+        }
     }
 }
 
@@ -719,11 +837,11 @@ function main() {
     switch (displayMode) {
         case 0: {
             drawBackground("#000000ff");
-            drawTicks();
+            drawTicks("#ff0000ff", "#0000ffff", "#00ff00ff", 3);
             drawAxes();
 
             drawOutput();
-            writeOutputValue();
+            writeOutputValue(10, 40);
 
             drawPoint();
             writePointValue();
@@ -744,6 +862,24 @@ function main() {
         case 2: {
             drawBackground("#000000ff");
             drawColoredDomain();
+            // drawTicks("#ffffff88", "#ffffff88", "#ffffff88", 2);
+            // drawHoverValue();
+            drawPoint();
+            writePointValue();
+
+            var xstr = getPointValue();
+            if (xstr === "0") {
+                writeOutputValue(210, 210);
+            } else if (xstr[0] === "+") {
+                var dist = Number(xstr.substring(1))*tickDistance;
+                writeOutputValue(210+dist*Math.cos(plusAngle), 210+dist*Math.sin(plusAngle));
+            } else if (xstr[0] === "-") {
+                var dist = Number(xstr.substring(1))*tickDistance;
+                writeOutputValue(210+dist*Math.cos(minusAngle), 195+dist*Math.sin(minusAngle));
+            } else {
+                var dist = Number(xstr.substring(1))*tickDistance;
+                writeOutputValue(210+dist*Math.cos(pleccAngle), 205+dist*Math.sin(pleccAngle));
+            }
             break;
         }
         default: {
