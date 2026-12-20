@@ -59,11 +59,18 @@ var func = ["x", "2", "pow"];
 
 const operators = ["comb", "lmin", "rmin", "mul", "div", "pow"];
 
-var functionDisplaySpan = document.getElementById("functionDisplaySpan");
+var functionInput = document.getElementById("functionInput");
 
 function updateFunctionDisplay() {
-    functionDisplaySpan.innerText = func.join(", ");
+    functionInput.value = func.join(", ");
 }
+
+functionInput.addEventListener("change", function(ev) {
+    func = functionInput.value.split(",");
+    for (var i = 0; i < func.length; i++) {
+        func[i] = func[i].trim();
+    }
+});
 
 var numInputButton = document.getElementById("numInputButton");
 var varInputButton = document.getElementById("varInputButton");
